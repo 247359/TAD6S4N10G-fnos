@@ -1,0 +1,10 @@
+# Caddy HTTPS 反向代理：把回环监听的 tad-module 以 TLS 暴露到 LAN。
+#
+# 默认用 Caddy 本地 CA 自签证书（浏览器会提示不受信任，属预期）；
+# 生产环境请替换为自己的域名/证书，或改用外部 CA。
+
+# 监听 8443（与 docker-compose.yml 的端口映射一致）。
+# 如改成真实域名，把 :8443 换成域名（如 nas.example.com），Caddy 会自动申请证书。
+:8443 {
+	reverse_proxy tad-module:8123
+}

@@ -54,6 +54,13 @@ jobs:
           node --test app/ui/static/crps/app.test.js
           for script in cmd/* scripts/build.sh scripts/build-spk.sh; do bash -n "$script"; done
           for script in synology/scripts/*; do sh -n "$script"; done
+          sh -n docker/entrypoint.sh
+          sh docker/test-entrypoint.sh
+          # Docker 部署：校验 compose 配置可解析，且默认安全边界（非特权、仅回环、不暴露端口）
+          docker compose -f docker/docker-compose.yml config >/dev/null
+          docker compose -f docker/docker-compose.yml -f docker/docker-compose.hardware.yml config >/dev/null
+          docker compose -f docker/docker-compose.truenas.yml config >/dev/null
+          python3 scripts/test-docker.py
           python3 scripts/test-synology.py
           # 生产日志/运行目录/配置边界的 root 语义:runner 非 root,单独 sudo 跑
           sudo env "PATH=$PATH" python3 scripts/test-synology.py -v \

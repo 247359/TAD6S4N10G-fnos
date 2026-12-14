@@ -1,0 +1,42 @@
+# TAD6S4N 模块 · TrueNAS 实机版（开箱即用）
+#
+# 与默认 docker-compose.yml 不同：默认特权 + 读写挂载 /sys /dev /proc + 8123 对外。
+# 适合单机/内网直接部署；追求安全边界请用 docker-compose.yml + docker-compose.hardware.yml。
+#
+# 用法（仓库根目录）：docker compose -f docker/docker-compose.truenas.yml up -d --build
+
+services:
+  tad-module:
+    image: tad-module:local
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        GOPROXY: "https://goproxy.cn,direct"
+    container_name: tad-module
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "8123:8123"
+    volumes:
+      - tad-data:/data
+      - /sys:/sys:rw
+      - /dev:/dev:rw
+      - /proc:/proc:rw
+    environment:
+      - TAD_USERNAME=admin
+      # - TAD_PASSWORD=change-me   # 不设置则首次启动自动生成，密码在日志里
+
+  it87-build:
+    image: buildpack-deps:bookworm
+    profiles:
+      - build
+    working_dir: /src
+    command: make KERNEL_BUILD=/usr/src/linux-headers-truenas-production-amd64 IT87_CFLAGS="-Wno-error -Wno-implicit-fallthrough"
+    volumes:
+      - /usr/src/linux-headers-truenas-production-amd64:/usr/src/linux-headers-truenas-production-amd64:ro
+      - ../app/it87-src:/src
+
+volumes:
+  tad-data: null
+networks: {}

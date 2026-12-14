@@ -1,0 +1,40 @@
+# 保持 Docker 构建上下文最小，与 docker/Dockerfile 中「只拷贝 backend/internal」
+# 的注释一致：这些大目录无需进入构建上下文。
+
+# 版本控制与工具
+.git
+.github
+.workbuddy
+.cache
+.tools
+
+# 前端源码（运行阶段只拷贝 app/ui/static，经 Dockerfile 单独 COPY）
+# 注意：不能整目录排除 app，否则 Dockerfile 的 COPY app/ui/static 会失败；
+# 这里只排除 app 下构建无需的其它子目录。
+app/bin
+app/it87-src
+app/ui/config
+debian-tui
+synology
+
+# 第三方/非后端源码目录
+third_party
+tools
+wizard
+cmd
+docs
+
+# 构建产物与打包
+/dist
+/dist-artifact*
+*.fpk
+*.spk
+*.spk.sha256
+/app/bin/tad-module
+ICON.PNG
+ICON_256.PNG
+
+# 临时/本地文件
+*.log
+*.tmp
+docker/1.json

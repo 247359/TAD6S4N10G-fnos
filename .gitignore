@@ -13,3 +13,4 @@
 /.tools/
 
 /dist-artifact*/
+/.workbuddy/

@@ -1,0 +1,15 @@
+# 硬件监控 override：把默认的 tad-module 升级为特权容器并只读挂载宿主设备。
+#
+# ⚠️ 容器不是硬件隔离边界：启用即授予该容器近乎整机的访问能力，
+#    仅在确需读取真实传感器/SMART/GPIO 的专用宿主上使用。
+#
+# 用法（叠加本文件，而非并行启动两个容器）：
+#   docker compose -f docker-compose.yml -f docker-compose.hardware.yml up -d
+
+services:
+  tad-module:
+    privileged: true
+    volumes:
+      - /sys:/sys:ro
+      - /dev:/dev:ro
+      - /proc:/proc:ro
